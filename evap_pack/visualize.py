@@ -1,199 +1,200 @@
+import os
+
 import matplotlib.pyplot as plt
+from matplotlib.ticker import ScalarFormatter
+import numpy as np
 
 
-def plot_true_vs_predicted(y_true, y_pred):
+def plot_true_vs_predicted(
+    y_true,
+    y_pred,
+    save_dir="figures",
+    filename="true_vs_predicted.png",
+    dpi=300,
+):
     """
-    Plot measured evaporation rate against predicted evaporation rate.
+    Plot measured vs predicted evaporation rate.
     """
-    plt.figure(figsize=(6, 6))
 
-    plt.scatter(y_true, y_pred)
+    os.makedirs(save_dir, exist_ok=True)
 
-    plt.xlabel("True m_dot")
-    plt.ylabel("Predicted m_dot")
-    plt.title("Measured vs Predicted Evaporation Rate")
+    fig, ax = plt.subplots(figsize=(6, 6))
+
+    ax.scatter(y_true, y_pred, alpha=0.7)
 
     min_value = min(y_true.min(), y_pred.min())
     max_value = max(y_true.max(), y_pred.max())
 
-    plt.plot([min_value, max_value], [min_value, max_value])
+    ax.plot(
+        [min_value, max_value],
+        [min_value, max_value],
+        "r--",
+        linewidth=1.5,
+    )
 
-    plt.tight_layout()
-    plt.show()
-
-
-def plot_error_distribution(y_true, y_pred, bins=30):
-    """
-    Plot distribution of prediction errors.
-    """
-    errors = y_true - y_pred
-
-    plt.figure(figsize=(6, 4))
-
-    plt.hist(errors, bins=bins)
-
-    plt.xlabel("Prediction Error")
-    plt.ylabel("Frequency")
-    plt.title("Error Distribution")
-
-    plt.tight_layout()
-    plt.show()
-
-
-def plot_prediction_over_index(y_true, y_pred):
-    """
-    Plot Measured vs predicted evaporation rate over sample index.
-    """
-    plt.figure(figsize=(8, 4))
-
-    plt.plot(y_true.values[:200], label="True")
-    plt.plot(y_pred[:200], label="Predicted")
-
-    plt.xlabel("Sample Index")
-    plt.ylabel("m_dot")
-    plt.title("Measured vs Predicted Evaporation Rate")
-
-    plt.legend()
-    plt.tight_layout()
-    plt.show()
+    ax.set_xlabel("Measured $m_{dot}$")
+    ax.set_ylabel("Predicted $m_{dot}$")
+    ax.set_title("Measured vs Predicted")
     
-    
-def plot_training_loss(model):
-    """
-    Plot the training loss curve of the neural network model.
-    """
+    from matplotlib.ticker import ScalarFormatter, MaxNLocator
 
-    mlp = model.regressor_.named_steps["mlp"]
+    # Use scientific notation
+    formatter = ScalarFormatter(useMathText=True)
+    formatter.set_scientific(True)
+    formatter.set_powerlimits((0, 0))
 
-    plt.figure(figsize=(6, 4))
+    ax.xaxis.set_major_formatter(formatter)
+    ax.yaxis.set_major_formatter(formatter)
 
-    plt.plot(mlp.loss_curve_)
-
-    plt.xlabel("Iteration")
-    plt.ylabel("Loss")
-    plt.title("Training Loss Curve")
-
-    plt.tight_layout()
-    plt.show()
-
-from matplotlib.ticker import ScalarFormatter
-
-
-def plot_feature_comparison(
-    summary_results,
-    metric="Mean_RMSE",
-    error="Std_RMSE",
-    figsize=(8, 5),
-    model_labels=None,
-    show_values=True,
-    save_path=None,
-    dpi=300,
-):
-    """
-    Plot the mean model performance with standard-deviation error bars.
-
-    Parameters
-   
-    """
-    required_columns = ["Model", metric, error]
-
-    missing_columns = [
-        column
-        for column in required_columns
-        if column not in summary_results.columns
-    ]
-
-    if missing_columns:
-        raise ValueError(
-            f"Missing columns in summary_results: {missing_columns}"
-        )
-
-    plot_data = (
-        summary_results
-        .sort_values(metric, ascending=True)
-        .copy()
-    )
-
-    if model_labels is None:
-        model_labels = {
-            "T, v, RH": "Base",
-            "T, v, RH + es": "Base + es",
-            "T, v, RH + es + humidity difference": "Base + VPD",
-        }
-
-    plot_data["Display label"] = (
-        plot_data["Model"]
-        .replace(model_labels)
-    )
-
-    fig, ax = plt.subplots(figsize=figsize)
-
-    bars = ax.bar(
-        plot_data["Display label"],
-        plot_data[metric],
-        yerr=plot_data[error],
-        capsize=5,
-    )
-
-    metric_label = metric.replace("_", " ")
-    error_label = error.replace("_", " ")
-
-    ax.set_xlabel("Feature set")
-    ax.set_ylabel(metric_label)
-    ax.set_title(f"{metric_label} Comparison")
-
-    ax.tick_params(
-        axis="x",
-        rotation=0,
-    )
-
-    ax.grid(
-        axis="y",
-        linestyle="--",
-        alpha=0.4,
-    )
-
-    ax.set_axisbelow(True)
-
-    # Scientific notation is useful for small values such as RMSE.
-    if "RMSE" in metric.upper() or "MAE" in metric.upper():
-        formatter = ScalarFormatter(useMathText=True)
-        formatter.set_scientific(True)
-        formatter.set_powerlimits((0, 0))
-        ax.yaxis.set_major_formatter(formatter)
-
-    if show_values:
-        maximum_value = (
-            plot_data[metric] + plot_data[error]
-        ).max()
-
-        label_offset = maximum_value * 0.015
-
-        for bar, value in zip(
-            bars,
-            plot_data[metric],
-        ):
-            ax.text(
-                bar.get_x() + bar.get_width() / 2,
-                bar.get_height() + label_offset,
-                f"{value:.3e}",
-                ha="center",
-                va="bottom",
-                fontsize=9,
-            )
-
-        ax.set_ylim(
-            0,
-            maximum_value * 1.12,
-        )
+    # Reduce the number of ticks
+    ax.xaxis.set_major_locator(MaxNLocator(6))
+    ax.yaxis.set_major_locator(MaxNLocator(6))
 
     fig.tight_layout()
 
-    if save_path is not None:
-        fig.savefig(
-            save_path,
-            dpi=dpi,
-            bbox_inches="tight",
-        )
+    fig.savefig(
+        os.path.join(save_dir, filename),
+        dpi=dpi,
+        bbox_inches="tight",
+    )
+
+    plt.show()
 
     return fig, ax
+
+
+def plot_error_distribution(
+    y_true,
+    y_pred,
+    bins=30,
+    save_dir="figures",
+    filename="error_distribution.png",
+    dpi=300,
+):
+    """
+    Plot histogram of prediction errors.
+    """
+
+    os.makedirs(save_dir, exist_ok=True)
+
+    errors = y_true - y_pred
+
+    fig, ax = plt.subplots(figsize=(6, 4))
+
+    ax.hist(
+        errors,
+        bins=bins,
+    )
+
+    ax.set_xlabel("Prediction Error")
+    ax.set_ylabel("Frequency")
+    ax.set_title("Error Distribution")
+
+    fig.tight_layout()
+
+    fig.savefig(
+        os.path.join(save_dir, filename),
+        dpi=dpi,
+        bbox_inches="tight",
+    )
+
+    plt.show()
+
+    return fig, ax
+
+
+def plot_residuals(
+    y_true,
+    y_pred,
+    save_dir="figures",
+    filename="residual_plot.png",
+    dpi=300,
+):
+    """
+    Plot residuals against measured values.
+    """
+
+    os.makedirs(save_dir, exist_ok=True)
+
+    residuals = y_true - y_pred
+
+    fig, ax = plt.subplots(figsize=(6, 4))
+
+    ax.scatter(
+        y_true,
+        residuals,
+        alpha=0.7,
+    )
+
+    ax.axhline(
+        y=0,
+        color="red",
+        linestyle="--",
+        linewidth=1.5,
+    )
+
+    ax.set_xlabel("Measured $m_{dot}$")
+    ax.set_ylabel("Residual")
+    ax.set_title("Residual Plot")
+    
+    from matplotlib.ticker import ScalarFormatter, MaxNLocator
+
+    # Use scientific notation
+    formatter = ScalarFormatter(useMathText=True)
+    formatter.set_scientific(True)
+    formatter.set_powerlimits((0, 0))
+
+    ax.xaxis.set_major_formatter(formatter)
+    ax.yaxis.set_major_formatter(formatter)
+
+    # Reduce the number of ticks
+    ax.xaxis.set_major_locator(MaxNLocator(6))
+    ax.yaxis.set_major_locator(MaxNLocator(6))
+
+    fig.tight_layout()
+
+    fig.savefig(
+        os.path.join(save_dir, filename),
+        dpi=dpi,
+        bbox_inches="tight",
+    )
+
+    plt.show()
+
+    return fig, ax
+
+
+def plot_training_loss(
+    model,
+    save_dir="figures",
+    filename="training_loss.png",
+    dpi=300,
+):
+    """
+    Plot neural network training loss.
+    """
+
+    os.makedirs(save_dir, exist_ok=True)
+
+    mlp = model.regressor_.named_steps["mlp"]
+
+    fig, ax = plt.subplots(figsize=(6, 4))
+
+    ax.plot(mlp.loss_curve_)
+
+    ax.set_xlabel("Iteration")
+    ax.set_ylabel("Loss")
+    ax.set_title("Training Loss Curve")
+
+    fig.tight_layout()
+
+    fig.savefig(
+        os.path.join(save_dir, filename),
+        dpi=dpi,
+        bbox_inches="tight",
+    )
+
+    plt.show()
+
+    return fig, ax
+
