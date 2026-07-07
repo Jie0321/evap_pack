@@ -10,7 +10,7 @@ def train_neural_network(
     X_train,
     y_train,
     random_state=42,
-    hidden_layer_sizes=(32, 16),
+    hidden_layer_sizes=(64, 32),
     alpha=0.001,
     learning_rate_init=0.0005,
     max_iter=3000,
