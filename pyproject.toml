@@ -15,10 +15,11 @@ authors = [
 ]
 
 dependencies = [
-    "numpy",
+    "numpy>=1.23,<2",
     "pandas",
     "matplotlib",
-    "scikit-learn"
+    "scikit-learn",
+    "joblib"
 ]
 
 keywords = [
@@ -36,5 +37,17 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 
+[project.optional-dependencies]
+test = [
+    "pytest"
+]
+
 [tool.setuptools]
 packages = ["evap_pack"]
+
+[tool.pytest.ini_options]
+filterwarnings = [
+    "ignore::DeprecationWarning:pyparsing",
+    "ignore:FigureCanvasAgg is non-interactive:UserWarning",
+    "ignore::sklearn.exceptions.ConvergenceWarning",
+]

@@ -38,9 +38,14 @@ evap_pack_project/
 │   ├── train_example.ipynb
 │   └── feature_set_comparison_example.ipynb
 │
-├── figures/
-├── results/
 ├── tests/
+│   ├── test_data.py
+│   ├── test_features.py
+│   ├── test_model.py
+│   ├── test_evaluate.py
+│   └── test_visualize.py
+│
+├── results/
 │
 ├── pyproject.toml
 ├── README.md

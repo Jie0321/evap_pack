@@ -8,7 +8,7 @@ import numpy as np
 def plot_true_vs_predicted(
     y_true,
     y_pred,
-    save_dir="figures",
+    save_dir="../results/figures",
     filename="true_vs_predicted.png",
     dpi=300,
 ):
@@ -67,7 +67,7 @@ def plot_error_distribution(
     y_true,
     y_pred,
     bins=30,
-    save_dir="figures",
+    save_dir="../results/figures",
     filename="error_distribution.png",
     dpi=300,
 ):
@@ -106,7 +106,7 @@ def plot_error_distribution(
 def plot_residuals(
     y_true,
     y_pred,
-    save_dir="figures",
+    save_dir="../results/figures",
     filename="residual_plot.png",
     dpi=300,
 ):
@@ -166,7 +166,7 @@ def plot_residuals(
 
 def plot_training_loss(
     model,
-    save_dir="figures",
+    save_dir="../results/figures",
     filename="training_loss.png",
     dpi=300,
 ):

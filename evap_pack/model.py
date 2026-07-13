@@ -1,5 +1,6 @@
 import joblib
 import pandas as pd
+import os
 
 from sklearn.preprocessing import StandardScaler
 from sklearn.neural_network import MLPRegressor
@@ -60,10 +61,13 @@ def predict(model, X):
     return model.predict(X)
 
 
-def save_model(model, filepath):
+def save_model(model, filepath="../results/nn_model.joblib"):
     """
     Save trained model to file.
     """
+    directory = os.path.dirname(filepath)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
     joblib.dump(model, filepath)
 
 
